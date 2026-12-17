@@ -2,11 +2,22 @@
 
 **Communication without boundaries.**
 
+**Created by Hatem Dardour.**
+
 OFFGRID is a privacy-focused, cross-platform messaging project for iOS and Android. It is designed to keep conversations working across platform boundaries and, where device capabilities allow, without an internet connection.
 
 The product direction combines local Bluetooth LE mesh, optional Wi-Fi Aware links, and decentralized Nostr relays for internet reach. OFFGRID will not require a phone number or a centrally operated messaging account.
 
 > **Project status: bootstrap / port assessment.** The feature list below is the target specification, not a claim that every feature is already implemented in OFFGRID. Existing upstream implementations are being audited, adapted, tested, and rebranded before any release.
+
+## Origin and acknowledgements
+
+OFFGRID is an independent project created by **Hatem Dardour**. The original product idea and inspiration are credited to **BitChat**, created by the permissionless.tech team. OFFGRID acknowledges BitChat for demonstrating the concept of privacy-focused, decentralized messaging that can work over nearby Bluetooth mesh networks as well as internet-based Nostr relays.
+
+- [BitChat iOS/macOS source](https://github.com/permissionlesstech/bitchat)
+- [BitChat Android source](https://github.com/permissionlesstech/bitchat-android)
+
+We are grateful to the BitChat creators and contributors for making their work available. OFFGRID has its own name, identity, interface, product direction, and implementation roadmap. Where upstream source code is reused or adapted, the corresponding upstream license and notices will be preserved. This acknowledgement credits the inspiration; it does not imply endorsement by or affiliation with the BitChat team.
 
 ## Product principles
 
@@ -102,6 +113,14 @@ OFFGRID is using the following public projects as technical references and poten
 - [BitChat Android](https://github.com/permissionlesstech/bitchat-android) — upstream repository declares the MIT License.
 
 The iOS and Android repositories have different licenses. Their notices must be preserved for reused portions, and third-party dependency licenses must be audited before distribution. OFFGRID-specific code and assets will be clearly distinguished from upstream-derived code. See [docs/UPSTREAM_AND_LICENSING.md](docs/UPSTREAM_AND_LICENSING.md).
+
+## Creator and project credit
+
+- **Creator:** Hatem Dardour
+- **Idea and inspiration:** BitChat by permissionless.tech
+- **Upstream technical references:** BitChat iOS/macOS and BitChat Android
+
+See [CREDITS.md](CREDITS.md) and [docs/UPSTREAM_AND_LICENSING.md](docs/UPSTREAM_AND_LICENSING.md) for detailed acknowledgements and licensing notes.
 
 ## Development status
 
