@@ -192,9 +192,11 @@ private struct OFFGRIDMark: View {
 def patch_android_brand_mark() -> None:
     path = "upstream/android/app/src/main/java/com/bitchat/android/core/ui/component/button/BitChatBrandButton.kt"
     source = read(path)
+    newline = chr(10)
     source = source.replace(
-        "import androidx.compose.ui.graphics.Color\\n",
-        "import androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.res.painterResource\\n"
+        "import androidx.compose.ui.graphics.Color" + newline,
+        "import androidx.compose.ui.graphics.Color" + newline
+        + "import androidx.compose.ui.res.painterResource" + newline
     )
     source = source.replace(
         "import com.bitchat.android.core.ui.icon.BitChatIcon\\n",
