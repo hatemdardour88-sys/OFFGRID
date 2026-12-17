@@ -1,12 +1,8 @@
 diff --git a/bitchat/Views/Globe/GlobeView.swift b/bitchat/Views/Globe/GlobeView.swift
-index 0000000..0000000 100644
 --- a/bitchat/Views/Globe/GlobeView.swift
 +++ b/bitchat/Views/Globe/GlobeView.swift
-@@ -191,7 +191,7 @@ private struct GlobeCanvasView: View {
-             colors: colors,
-             world: world,
+@@ -193,3 +193,3 @@
              activityBeacons: activityBeacons,
 -            pixel: 1 / max(displayScale, 1),
 +            pixel: CGFloat(1) / max(displayScale, CGFloat(1)),
              fontDesign: fontDesign
-         )
