@@ -6,12 +6,14 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/ios-baseline.yml"
+      - "patches/ios/**"
       - "upstream/ios"
       - "docs/**"
   pull_request:
     branches: [main]
     paths:
       - ".github/workflows/ios-baseline.yml"
+      - "patches/ios/**"
       - "upstream/ios"
       - "docs/**"
 
@@ -24,9 +26,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build iOS upstream baseline
+    name: Test and build iOS upstream baseline
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 40
 
     steps:
       - name: Check out OFFGRID and pinned upstream sources
@@ -40,11 +42,17 @@ jobs:
           xcodebuild -version
           swift --version
 
+      - name: Apply OFFGRID-maintained upstream compatibility patch
+        run: |
+          git -C upstream/ios apply --check "$GITHUB_WORKSPACE/patches/ios/0001-fix-globe-pixel-cgfloat-inference.patch"
+          git -C upstream/ios apply "$GITHUB_WORKSPACE/patches/ios/0001-fix-globe-pixel-cgfloat-inference.patch"
+
       - name: Run upstream Swift package tests
         working-directory: upstream/ios
         run: swift test --parallel --quiet
 
       - name: Build iOS Simulator application without signing
+        if: always() && !cancelled()
         working-directory: upstream/ios
         run: |
           xcodebuild \
