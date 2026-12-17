@@ -1,0 +1,33 @@
+# Apple development
+.DS_Store
+.DerivedData/
+DerivedData/
+.build/
+*.xcuserstate
+xcuserdata/
+xcuserdatad/
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.externalNativeBuild/
+.cxx/
+
+# Local signing material and secrets
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+secrets/
+signing/
+
+# Generated artifacts
+artifacts/
+coverage/
+*.ipa
+*.apk
+*.aab

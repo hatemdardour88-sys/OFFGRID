@@ -1,0 +1,6 @@
+[submodule "upstream/ios"]
+	path = upstream/ios
+	url = https://github.com/permissionlesstech/bitchat.git
+[submodule "upstream/android"]
+	path = upstream/android
+	url = https://github.com/permissionlesstech/bitchat-android.git
