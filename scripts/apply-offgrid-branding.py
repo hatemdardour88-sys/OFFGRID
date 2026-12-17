@@ -199,8 +199,8 @@ def patch_android_brand_mark() -> None:
         + "import androidx.compose.ui.res.painterResource" + newline
     )
     source = source.replace(
-        "import com.bitchat.android.core.ui.icon.BitChatIcon\\n",
-        "import com.bitchat.android.R\\n"
+        "import com.bitchat.android.core.ui.icon.BitChatIcon" + newline,
+        "import com.bitchat.android.R" + newline
     )
     old = """            imageVector = BitChatIcon,
             contentDescription = contentDescription,"""
