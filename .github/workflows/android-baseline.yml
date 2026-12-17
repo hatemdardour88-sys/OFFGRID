@@ -6,12 +6,14 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/android-baseline.yml"
+      - "scripts/**"
       - "upstream/android"
       - "docs/**"
   pull_request:
     branches: [main]
     paths:
       - ".github/workflows/android-baseline.yml"
+      - "scripts/**"
       - "upstream/android"
       - "docs/**"
 
@@ -43,6 +45,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Apply OFFGRID visual identity
+        run: python3 "$GITHUB_WORKSPACE/scripts/apply-offgrid-branding.py"
 
       - name: Run Android unit tests (retry the participant-tracking test class once if needed)
         working-directory: upstream/android

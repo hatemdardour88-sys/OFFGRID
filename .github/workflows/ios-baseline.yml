@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/ios-baseline.yml"
       - "patches/ios/**"
+      - "scripts/**"
       - "upstream/ios"
       - "docs/**"
   pull_request:
@@ -14,6 +15,7 @@ on:
     paths:
       - ".github/workflows/ios-baseline.yml"
       - "patches/ios/**"
+      - "scripts/**"
       - "upstream/ios"
       - "docs/**"
 
@@ -46,6 +48,9 @@ jobs:
         run: |
           git -C upstream/ios apply --check "$GITHUB_WORKSPACE/patches/ios/0001-fix-globe-pixel-cgfloat-inference.patch"
           git -C upstream/ios apply "$GITHUB_WORKSPACE/patches/ios/0001-fix-globe-pixel-cgfloat-inference.patch"
+
+      - name: Apply OFFGRID visual identity
+        run: python3 "$GITHUB_WORKSPACE/scripts/apply-offgrid-branding.py"
 
       - name: Run upstream Swift package tests
         working-directory: upstream/ios

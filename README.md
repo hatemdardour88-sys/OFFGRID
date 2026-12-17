@@ -39,6 +39,18 @@ git submodule update --init --recursive
 
 These are reference snapshots, not yet OFFGRID-branded application targets. Ported OFFGRID application code will live outside the submodule directories.
 
+### Apply the OFFGRID branding overlay
+
+After cloning with submodules, apply the OFFGRID-owned name and visual theme to the local source checkouts:
+
+```bash
+python3 scripts/apply-offgrid-branding.py
+```
+
+This applies OFFGRID's forest/sage palettes and app display name to both source trees. It changes only your local submodule working trees; it does not write to either upstream BitChat repository. The CI workflows apply the same overlay before testing/building.
+
+The current CI baseline still uses upstream project identifiers internally while the app display name and visual theme are being adapted. OFFGRID-specific bundle/application IDs, deep links, and extension identifiers are a separate migration step and are not yet release-ready.
+
 ## Product principles
 
 - **Cross-platform first:** an iPhone and an Android phone must be able to exchange messages in both directions.

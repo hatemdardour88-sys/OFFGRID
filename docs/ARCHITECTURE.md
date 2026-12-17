@@ -93,6 +93,8 @@ Background execution, BLE scanning/advertising, notifications, and Wi-Fi Aware a
 
 ## Design system
 
+See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the visual identity, color tokens, and interaction language.
+
 The interface is original OFFGRID work, separate from upstream BitChat presentation. Initial tokens:
 - Forest: #14241D
 - Sage: #D9E5D8
