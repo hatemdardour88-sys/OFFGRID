@@ -47,7 +47,7 @@ After cloning with submodules, apply the OFFGRID-owned name and visual theme to 
 python3 scripts/apply-offgrid-branding.py
 ```
 
-This applies OFFGRID's forest/sage palettes, app display name, and original OFFGRID navigation mark to both source trees. It changes only your local submodule working trees; it does not write to either upstream BitChat repository. The CI workflows apply the same overlay before testing/building.
+This applies OFFGRID's forest/sage palettes, app display name, original navigation mark, and launcher icons to both source trees. It changes only your local submodule working trees; it does not write to either upstream BitChat repository. The CI workflows apply the same overlay before testing/building.
 
 The current CI baseline still uses upstream project identifiers internally while the app display name and visual theme are being adapted. OFFGRID-specific bundle/application IDs, deep links, and extension identifiers are a separate migration step and are not yet release-ready.
 

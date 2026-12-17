@@ -341,11 +341,161 @@ def patch_android() -> None:
         raise RuntimeError("Could not find Android string resources")
     write(strings_path, strings)
 
+
+def _png_chunk(kind: bytes, data: bytes) -> bytes:
+    import struct
+    import zlib
+    payload = kind + data
+    return struct.pack(">I", len(data)) + payload + struct.pack(">I", zlib.crc32(payload) & 0xFFFFFFFF)
+
+
+def _offgrid_icon_png(size: int) -> bytes:
+    """Create the OFFGRID forest/sage app icon as RGBA PNG using only stdlib."""
+    import struct
+    import zlib
+
+    if size < 16 or size > 2048:
+        raise ValueError(f"Unsupported OFFGRID icon size: {size}")
+
+    forest = (20, 36, 29, 255)   # #14241D
+    sage = (217, 229, 216, 255)  # #D9E5D8
+    segments = (
+        ((0.19, 0.39), (0.19, 0.19)),
+        ((0.19, 0.19), (0.39, 0.19)),
+        ((0.61, 0.19), (0.81, 0.19)),
+        ((0.81, 0.19), (0.81, 0.39)),
+        ((0.81, 0.61), (0.81, 0.81)),
+        ((0.81, 0.81), (0.61, 0.81)),
+        ((0.39, 0.81), (0.19, 0.81)),
+        ((0.19, 0.81), (0.19, 0.61)),
+    )
+    stroke_radius_sq = (0.0375) ** 2
+    center_radius_sq = (0.095) ** 2
+    raw = bytearray()
+
+    for y in range(size):
+        raw.append(0)  # PNG filter: None
+        py = (y + 0.5) / size
+        for x in range(size):
+            px = (x + 0.5) / size
+            mark = (px - 0.5) ** 2 + (py - 0.5) ** 2 <= center_radius_sq
+            if not mark:
+                for (ax, ay), (bx, by) in segments:
+                    dx = bx - ax
+                    dy = by - ay
+                    denom = dx * dx + dy * dy
+                    t = ((px - ax) * dx + (py - ay) * dy) / denom
+                    t = min(1.0, max(0.0, t))
+                    qx = ax + t * dx
+                    qy = ay + t * dy
+                    if (px - qx) ** 2 + (py - qy) ** 2 <= stroke_radius_sq:
+                        mark = True
+                        break
+            raw.extend(sage if mark else forest)
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", header)
+        + _png_chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def patch_ios_launcher_icon() -> None:
+    asset_dir = ROOT / "upstream/ios/bitchat/Assets.xcassets/AppIcon.appiconset"
+    if not asset_dir.is_dir():
+        raise FileNotFoundError(f"iOS AppIcon asset catalog is missing: {asset_dir}")
+    icons = {
+        "icon_16x16.png": 16,
+        "icon_16x16@2x.png": 32,
+        "icon_32x32.png": 32,
+        "icon_32x32@2x.png": 64,
+        "icon_128x128.png": 128,
+        "icon_128x128@2x.png": 256,
+        "icon_256x256.png": 256,
+        "icon_256x256@2x.png": 512,
+        "icon_512x512.png": 512,
+        "icon_512x512@2x.png": 1024,
+        "icon_1024x1024.png": 1024,
+    }
+    for filename, size in icons.items():
+        (asset_dir / filename).write_bytes(_offgrid_icon_png(size))
+
+
+def patch_android_launcher_icon() -> None:
+    resources = ROOT / "upstream/android/app/src/main/res"
+    adaptive_files = {
+        "drawable/ic_launcher_background.xml": """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FF14241D" android:pathData="M0,0h108v108H0z" />
+</vector>
+""",
+        "drawable/ic_launcher_foreground.xml": """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFD9E5D8"
+        android:strokeWidth="8.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20.5,42.1V20.5H42.1 M65.9,20.5H87.5V42.1 M87.5,65.9V87.5H65.9 M42.1,87.5H20.5V65.9" />
+    <path
+        android:fillColor="#FFD9E5D8"
+        android:pathData="M54,43.7A10.3,10.3 0,1 0,54 64.3A10.3,10.3 0,1 0,54 43.7" />
+</vector>
+""",
+        "drawable/ic_launcher_monochrome.xml": """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="8.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20.5,42.1V20.5H42.1 M65.9,20.5H87.5V42.1 M87.5,65.9V87.5H65.9 M42.1,87.5H20.5V65.9" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,43.7A10.3,10.3 0,1 0,54 64.3A10.3,10.3 0,1 0,54 43.7" />
+</vector>
+""",
+    }
+    for relative, content in adaptive_files.items():
+        target = resources / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+
+    density_sizes = {
+        "mipmap-mdpi": 48,
+        "mipmap-hdpi": 72,
+        "mipmap-xhdpi": 96,
+        "mipmap-xxhdpi": 144,
+        "mipmap-xxxhdpi": 192,
+    }
+    for folder, size in density_sizes.items():
+        directory = resources / folder
+        directory.mkdir(parents=True, exist_ok=True)
+        icon = _offgrid_icon_png(size)
+        (directory / "ic_launcher.png").write_bytes(icon)
+        (directory / "ic_launcher_round.png").write_bytes(icon)
+
+
 def main() -> None:
     patch_ios()
     patch_android()
     patch_ios_brand_mark()
     patch_android_brand_mark()
+    patch_ios_launcher_icon()
+    patch_android_launcher_icon()
     print("OFFGRID identity overlay applied to iOS and Android source trees.")
 
 if __name__ == "__main__":

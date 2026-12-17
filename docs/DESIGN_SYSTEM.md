@@ -19,6 +19,10 @@ The interface must remain original to OFFGRID. Upstream BitChat layouts, names, 
 
 Use semantic colors for success, warning, and destructive states only where they improve status clarity. Do not use bright blue, purple, or neon colors as brand accents.
 
+## App icon
+
+Use a deep forest square field with the sage open-corner node mark centered. Keep the mark large enough to survive small launcher sizes; do not include tiny text, fine grid lines, glow effects, or gradients that weaken legibility. Let iOS and Android apply their native icon masks.
+
 ## Symbol and wordmark
 
 The OFFGRID symbol is an open-corner node mark: four separated corner strokes around a central point. It represents communication paths without a single central hub. Use it as a compact navigation mark and on small surfaces; pair it with the OFFGRID wordmark in onboarding, launch screens, and marketing assets. Do not use BitChat's icon or wordmark.
@@ -47,5 +51,6 @@ The OFFGRID symbol is an open-corner node mark: four separated corner strokes ar
 - OFFGRID's Material color schemes and component palette to Android.
 - OFFGRID as the application display name in the iOS project and Android default string resources.
 - An original open-corner node mark in primary iOS section navigation and the Android conversation header, replacing the upstream brand glyph while preserving its existing interaction behavior.
+- OFFGRID forest/sage launcher artwork for the iOS AppIcon catalog and Android adaptive/density icon resources.
 
 This is the first branding layer, not the completed UI redesign. Navigation, screen composition, app identifiers, extensions, deep links, and original app assets are migrated in subsequent steps.
