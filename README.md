@@ -19,6 +19,26 @@ OFFGRID is an independent project created by **Hatem Dardour**. The original pro
 
 We are grateful to the BitChat creators and contributors for making their work available. OFFGRID has its own name, identity, interface, product direction, and implementation roadmap. Where upstream source code is reused or adapted, the corresponding upstream license and notices will be preserved. This acknowledgement credits the inspiration; it does not imply endorsement by or affiliation with the BitChat team.
 
+## Working with the pinned upstream references
+
+The original BitChat projects are included as read-only Git submodules for source inspection and porting. Clone OFFGRID with both references checked out:
+
+```bash
+git clone --recurse-submodules https://github.com/hatemdardour88-sys/OFFGRID.git
+cd OFFGRID
+```
+
+Or initialize them after cloning:
+
+```bash
+git submodule update --init --recursive
+```
+
+- `upstream/ios` — pinned BitChat iOS/macOS source
+- `upstream/android` — pinned BitChat Android source
+
+These are reference snapshots, not yet OFFGRID-branded application targets. Ported OFFGRID application code will live outside the submodule directories.
+
 ## Product principles
 
 - **Cross-platform first:** an iPhone and an Android phone must be able to exchange messages in both directions.
