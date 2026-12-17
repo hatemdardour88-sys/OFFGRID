@@ -107,6 +107,130 @@ def patch_ios() -> None:
         raise RuntimeError("Could not locate iOS app display-name build settings")
     write(project_path, project)
 
+
+def patch_ios_brand_mark() -> None:
+    path = "upstream/ios/bitchat/Views/Components/UnifiedChrome.swift"
+    source = read(path)
+    mark = """/// OFFGRID's compact identity mark: four open corners around a central node.
+private struct OFFGRIDMark: View {
+    @ThemedPalette private var palette
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            Path { path in
+                let near = size * 0.19
+                let far = size * 0.39
+                let oppositeNear = size * 0.61
+                let oppositeFar = size * 0.81
+                path.move(to: CGPoint(x: near, y: far))
+                path.addLine(to: CGPoint(x: near, y: near))
+                path.addLine(to: CGPoint(x: far, y: near))
+                path.move(to: CGPoint(x: oppositeNear, y: near))
+                path.addLine(to: CGPoint(x: oppositeFar, y: near))
+                path.addLine(to: CGPoint(x: oppositeFar, y: far))
+                path.move(to: CGPoint(x: oppositeFar, y: oppositeNear))
+                path.addLine(to: CGPoint(x: oppositeFar, y: oppositeFar))
+                path.addLine(to: CGPoint(x: oppositeNear, y: oppositeFar))
+                path.move(to: CGPoint(x: far, y: oppositeFar))
+                path.addLine(to: CGPoint(x: near, y: oppositeFar))
+                path.addLine(to: CGPoint(x: near, y: oppositeNear))
+            }
+            .stroke(
+                palette.accent,
+                style: StrokeStyle(
+                    lineWidth: max(1, size * 0.075),
+                    lineCap: .round,
+                    lineJoin: .round
+                )
+            )
+
+            Circle()
+                .fill(palette.accent)
+                .frame(width: size * 0.19, height: size * 0.19)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+"""
+    anchor = "/// Descriptor for one destination in the top-left section dropdown menu."
+    if "private struct OFFGRIDMark: View" not in source:
+        if anchor not in source:
+            raise RuntimeError("Could not locate iOS navigation insertion point")
+        source = source.replace(anchor, mark + anchor, 1)
+
+    old_wide = """    private var wideNavStrip: some View {
+        HStack(spacing: 4) {
+            ForEach(items) { item in"""
+    new_wide = """    private var wideNavStrip: some View {
+        HStack(spacing: 4) {
+            OFFGRIDMark(size: 16)
+                .padding(.horizontal, 3)
+
+            ForEach(items) { item in"""
+    if old_wide in source:
+        source = source.replace(old_wide, new_wide, 1)
+    elif "OFFGRIDMark(size: 16)" not in source:
+        raise RuntimeError("Could not locate iOS wide navigation strip")
+
+    old_compact = """        } label: {
+            HStack(spacing: 6) {
+                Text(currentTitle)"""
+    new_compact = """        } label: {
+            HStack(spacing: 6) {
+                OFFGRIDMark(size: 18)
+                Text(currentTitle)"""
+    if old_compact in source:
+        source = source.replace(old_compact, new_compact, 1)
+    elif "OFFGRIDMark(size: 18)" not in source:
+        raise RuntimeError("Could not locate iOS compact navigation title")
+    write(path, source)
+
+
+def patch_android_brand_mark() -> None:
+    path = "upstream/android/app/src/main/java/com/bitchat/android/core/ui/component/button/BitChatBrandButton.kt"
+    source = read(path)
+    source = source.replace(
+        "import androidx.compose.ui.graphics.Color\\n",
+        "import androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.res.painterResource\\n"
+    )
+    source = source.replace(
+        "import com.bitchat.android.core.ui.icon.BitChatIcon\\n",
+        "import com.bitchat.android.R\\n"
+    )
+    old = """            imageVector = BitChatIcon,
+            contentDescription = contentDescription,"""
+    new = """            painter = painterResource(R.drawable.ic_offgrid_mark),
+            contentDescription = contentDescription,"""
+    if old in source:
+        source = source.replace(old, new, 1)
+    elif "painter = painterResource(R.drawable.ic_offgrid_mark)" not in source:
+        raise RuntimeError("Could not locate Android brand icon renderer")
+    write(path, source)
+
+    drawable_path = "upstream/android/app/src/main/res/drawable/ic_offgrid_mark.xml"
+    drawable = """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8,3.8H6.5C5,3.8 3.8,5 3.8,6.5V8 M16,3.8H17.5C19,3.8 20.2,5 20.2,6.5V8 M20.2,16V17.5C20.2,19 19,20.2 17.5,20.2H16 M8,20.2H6.5C5,20.2 3.8,19 3.8,17.5V16" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,8.8A3.2,3.2 0,1 0,12 15.2A3.2,3.2 0,1 0,12 8.8" />
+</vector>
+"""
+    write(drawable_path, drawable)
+
+
 def patch_android() -> None:
     path = "upstream/android/app/src/main/java/com/bitchat/android/ui/theme/Theme.kt"
     source = read(path)
@@ -218,6 +342,8 @@ def patch_android() -> None:
 def main() -> None:
     patch_ios()
     patch_android()
+    patch_ios_brand_mark()
+    patch_android_brand_mark()
     print("OFFGRID identity overlay applied to iOS and Android source trees.")
 
 if __name__ == "__main__":
